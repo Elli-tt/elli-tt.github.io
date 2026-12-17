@@ -4,12 +4,13 @@ export const defaultDescription = 'ElPlugins - For all your plugin needs.';
 export const defaultImagePath = '/images/elpluginshdlogo.png';
 
 export const discordUrl = 'https://discord.gg/Fa4BdBvg2c';
+export const storeUrl = 'https://store.elplugins.com/';
 export const webstoreUrl = `${siteUrl}/plugins/`;
 export const changelogUrl = 'mailto:Elliott@ElPlugins.com';
 
 export const routes = {
   splash: '',
-  home: 'home/',
+  home: '',
   plugins: 'plugins/',
   faq: 'faq/',
   tos: 'tos/',
@@ -20,8 +21,7 @@ export const navItems = [
   { label: 'Home', route: routes.home },
   { label: 'Plugins', route: routes.plugins },
   { label: 'FAQ', route: routes.faq },
-  { label: 'ToS', route: routes.tos },
-  { label: 'Splash', route: routes.splash }
+  { label: 'ToS', route: routes.tos }
 ];
 
 export function withBasePath(base, path = '') {
