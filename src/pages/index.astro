@@ -5,21 +5,45 @@ import { discordUrl, storeUrl, withBasePath } from '../config/site';
 const base = import.meta.env.BASE_URL;
 ---
 
-<BaseLayout title="ElPlugins · RuneScape plugins" description="ElPlugins for RuneScape. Open the Webstore or join Discord for support." themeColor="#091614">
+<BaseLayout
+  title="ElPlugins"
+  description="Skilling, PVM, QoL, Minigames and Utility plugins for RuneScape."
+  themeColor="#091614"
+  favicon="images/elplugins-favicon.svg"
+  faviconType="image/svg+xml"
+  image="/images/elplugins-link-card-v2.png"
+  imageWidth={1200}
+  imageHeight={630}
+  imageAlt="Gold ElPlugins anchor logo and plugin categories on a dark green background."
+>
   <main class="el-splash">
     <i class="el-bubble" aria-hidden="true"></i>
     <i class="el-bubble" aria-hidden="true"></i>
     <i class="el-bubble" aria-hidden="true"></i>
     <i class="el-bubble" aria-hidden="true"></i>
     <section class="el-splash-content" aria-labelledby="heading">
-      <div class="el-logo-motion">
-        <img
-          class="el-logo"
-          src={withBasePath(base, 'images/elplugins-splash-logo.png')}
-          width="800"
-          height="810"
-          alt=""
-        />
+      <div class="logo-stage">
+        <div class="anchor-effects" aria-hidden="true"></div>
+        <div class="el-logo-motion">
+          <button class="anchor-trigger" type="button" aria-label="Send a ripple" hidden>
+            <img
+              class="el-logo"
+              src={withBasePath(base, 'images/elplugins-splash-logo.png')}
+              width="800"
+              height="810"
+              alt=""
+            />
+          </button>
+          <noscript>
+            <img
+              class="el-logo"
+              src={withBasePath(base, 'images/elplugins-splash-logo.png')}
+              width="800"
+              height="810"
+              alt=""
+            />
+          </noscript>
+        </div>
       </div>
       <h1 id="heading">ElPlugins</h1>
       <ul class="el-categories" aria-label="Plugin categories">
@@ -89,3 +113,71 @@ const base = import.meta.env.BASE_URL;
   @media(max-width:25rem){.el-categories{font-size:.94rem;gap:.2rem .45rem}.el-categories li:not(:last-child)::after{padding-inline-start:.35rem}.el-logo-motion{margin-bottom:2rem}}
   @media(prefers-reduced-motion:reduce){.el-splash::before,.el-logo-motion,.el-bubble,.el-button{animation:none;transition:none}}
 </style>
+
+<style is:global>
+  /* Keep the idle motion on the wrapper; the click animation moves only the button. */
+  .el-splash .logo-stage{position:relative}
+  .el-splash .el-logo-motion{position:relative}
+  .el-splash .anchor-trigger{width:100%;padding:0;border:0;background:none;border-radius:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .el-splash .anchor-trigger:not([hidden]){display:block}
+  .el-splash .anchor-trigger:focus-visible{outline:2px solid var(--gold-light);outline-offset:6px}
+  .el-splash .anchor-effects{position:absolute;pointer-events:none;inset:0}
+  .el-splash .anchor-ring,.el-splash .anchor-bubble,.el-splash .anchor-shimmer{position:absolute;left:50%;top:86%;pointer-events:none}
+  .el-splash .anchor-ring{width:clamp(6rem,25vw,12rem);aspect-ratio:3.1;border:1px solid #e9c482aa;border-radius:50%;box-shadow:0 0 .65rem #e9c48226;opacity:0;animation:anchor-ring 1.3s ease-out both;animation-delay:var(--delay,0ms)}
+  .el-splash .anchor-bubble{width:var(--size);height:var(--size);margin-left:var(--start);border:1px solid #d3edcdb3;border-radius:50%;box-shadow:inset 0 0 .25rem #cfe7bf40;opacity:0;animation:anchor-bubble var(--time) ease-out both;animation-delay:var(--delay)}
+  .el-splash .anchor-shimmer{width:16rem;height:10rem;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(ellipse,#d9b56c55,transparent 69%);animation:anchor-shimmer .7s ease-in-out both}
+  @keyframes anchor-ring{0%{transform:translate(-50%,-50%) scale(.35);opacity:0}23%{opacity:.72}100%{transform:translate(-50%,-50%) scale(2.35);opacity:0}}
+  @keyframes anchor-bubble{0%{transform:translate(0,0) scale(.55);opacity:0}25%{opacity:.72}100%{transform:translate(var(--drift),var(--rise)) scale(1.15);opacity:0}}
+  @keyframes anchor-shimmer{0%,100%{opacity:0}45%{opacity:.72}}
+  @media(prefers-reduced-motion:reduce){.el-splash .anchor-ring,.el-splash .anchor-bubble{display:none}.el-splash .anchor-shimmer{animation:anchor-shimmer .7s ease-in-out both}}
+</style>
+
+<script>
+(() => {
+  const trigger = document.querySelector<HTMLButtonElement>('.el-splash .anchor-trigger');
+  const effects = document.querySelector<HTMLElement>('.el-splash .anchor-effects');
+  if (!trigger || !effects) return;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const bubbleBurst = [
+    [-50, -27, -95, 6, 55, 1030], [-29, -42, -140, 10, 80, 1180],
+    [-8, -19, -161, 7, 180, 1120], [13, 25, -122, 9, 105, 1060],
+    [37, 41, -155, 7, 145, 1250], [49, 58, -85, 6, 60, 990]
+  ];
+  let dip: Animation | undefined;
+  let cleanup: ReturnType<typeof setTimeout> | undefined;
+  const particle = (className: string, vars: Record<string, string> = {}) => {
+    const node = document.createElement('span');
+    node.className = className;
+    for (const [key, val] of Object.entries(vars)) node.style.setProperty(key, val);
+    return node;
+  };
+
+  trigger.hidden = false;
+  trigger.addEventListener('click', () => {
+    clearTimeout(cleanup);
+    dip?.cancel();
+    if (reduceMotion.matches) {
+      effects.replaceChildren(particle('anchor-shimmer'));
+    } else {
+      if (typeof trigger.animate === 'function') {
+        dip = trigger.animate([
+          { transform: 'translateY(0) rotate(0)' },
+          { transform: 'translateY(13px) rotate(-2deg)', offset: .35 },
+          { transform: 'translateY(-4px) rotate(.6deg)', offset: .73 },
+          { transform: 'translateY(0) rotate(0)' }
+        ], { duration: 610, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      }
+      effects.replaceChildren(
+        particle('anchor-ring'),
+        particle('anchor-ring', { '--delay': '150ms' }),
+        ...bubbleBurst.map(([start, drift, rise, size, delay, time]) =>
+          particle('anchor-bubble', {
+            '--start': start + 'px', '--drift': drift + 'px', '--rise': rise + 'px',
+            '--size': size + 'px', '--delay': delay + 'ms', '--time': time + 'ms'
+          }))
+      );
+    }
+    cleanup = setTimeout(() => effects.replaceChildren(), 1500);
+  });
+})();
+</script>
