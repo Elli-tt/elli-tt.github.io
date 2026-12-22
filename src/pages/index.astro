@@ -33,6 +33,13 @@ const base = import.meta.env.BASE_URL;
               height="810"
               alt=""
             />
+            <img
+              class="el-logo el-christmas-logo"
+              src={withBasePath(base, 'images/elplugins-christmas-logo.png')}
+              width="512"
+              height="512"
+              alt=""
+            />
           </button>
           <noscript>
             <img
@@ -53,6 +60,12 @@ const base = import.meta.env.BASE_URL;
         <li>Minigames</li>
         <li>Utility</li>
       </ul>
+      <p class="el-sale" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4M20 14l-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1" />
+        </svg>
+        Currently 20% off
+      </p>
       <div class="el-actions">
         <a class="el-button el-discord" href={discordUrl}>Join Discord</a>
         <a class="el-button el-store" href={storeUrl}>Webstore</a>
@@ -93,6 +106,13 @@ const base = import.meta.env.BASE_URL;
   h1 {font-size:clamp(1.95rem,5vw,2.75rem); letter-spacing:-.045em; line-height:1.1; margin:0; font-weight:740}
   .el-categories {margin:.75rem auto 1.8rem; padding:0; list-style:none; display:flex; justify-content:center; gap:.2rem .75rem; flex-wrap:wrap; max-width:34rem; font-size:1rem; color:var(--muted)}
   .el-categories li:not(:last-child)::after {content:" •"; padding-inline-start:.65rem; color:#bc9c62}
+  .el-sale {display:inline-flex;align-items:center;justify-content:center;gap:.55rem;margin:0 auto 1.4rem;padding:.42rem .92rem;color:var(--gold-light);background:linear-gradient(110deg,#e9c48215,#d0e7e90a);border:1px solid #e9c48266;border-radius:999px;font-size:.94rem;font-weight:740;box-shadow:0 0 1.8rem #e9c48210}
+  .el-sale[hidden] {display:none}
+  .el-sale svg {width:1rem;height:1rem;color:#d5e9ed}
+  .el-splash[data-christmas-sale] .el-categories {margin-bottom:1.15rem}
+  .el-christmas-logo {display:none}
+  .el-splash[data-christmas-sale] .anchor-trigger .el-logo:not(.el-christmas-logo) {visibility:hidden}
+  .el-splash[data-christmas-sale] .el-christmas-logo {display:block;position:absolute;left:50%;top:50%;width:135%;max-width:none;height:auto;transform:translate(-50%,-50%)}
   .el-actions {display:flex; justify-content:center; flex-wrap:wrap; gap:.65rem}
   a {color:inherit}
   a:focus-visible {outline:2px solid var(--gold-light); outline-offset:4px}
@@ -118,7 +138,7 @@ const base = import.meta.env.BASE_URL;
   /* Keep the idle motion on the wrapper; the click animation moves only the button. */
   .el-splash .logo-stage{position:relative}
   .el-splash .el-logo-motion{position:relative}
-  .el-splash .anchor-trigger{width:100%;padding:0;border:0;background:none;border-radius:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .el-splash .anchor-trigger{position:relative;width:100%;padding:0;border:0;background:none;border-radius:1rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .el-splash .anchor-trigger:not([hidden]){display:block}
   .el-splash .anchor-trigger:focus-visible{outline:2px solid var(--gold-light);outline-offset:6px}
   .el-splash .anchor-effects{position:absolute;pointer-events:none;inset:0}
@@ -133,7 +153,24 @@ const base = import.meta.env.BASE_URL;
 </style>
 
 <script>
+import { christmasSaleState } from '../utils/christmasSale';
+
 (() => {
+  const splash = document.querySelector<HTMLElement>('.el-splash');
+  const badge = splash?.querySelector<HTMLElement>('.el-sale');
+  if (splash && badge) {
+    let saleTimer: ReturnType<typeof setTimeout> | undefined;
+    const refreshSale = () => {
+      clearTimeout(saleTimer);
+      const { active, nextCheckMs } = christmasSaleState();
+      splash.toggleAttribute('data-christmas-sale', active);
+      badge.hidden = !active;
+      if (nextCheckMs !== null) saleTimer = setTimeout(refreshSale, nextCheckMs);
+    };
+    refreshSale();
+    window.addEventListener('pageshow', refreshSale);
+    document.addEventListener('visibilitychange', refreshSale);
+  }
   const trigger = document.querySelector<HTMLButtonElement>('.el-splash .anchor-trigger');
   const effects = document.querySelector<HTMLElement>('.el-splash .anchor-effects');
   if (!trigger || !effects) return;
